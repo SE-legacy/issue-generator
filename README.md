@@ -6,7 +6,7 @@
 
 - Python 3.11 или новее. Используется стандартный модуль `tomllib`.
 - Git, если репозиторий определяется по `origin` из текущего каталога.
-- GitHub CLI (`gh`) для создания задач. Перед запуском с `--apply` выполните `gh auth login` и убедитесь, что у вашей учётной записи есть доступ к репозиторию и право создавать задачи.
+- Для создания задач с `--apply` задайте `GITHUB_TOKEN` или войдите через GitHub CLI командой `gh auth login`.
 
 
 ## Режимы запуска
@@ -30,6 +30,24 @@ python3 create_issues.py --repo OWNER/REPO --apply
 ```
 
 Справка по параметрам доступна через `python3 create_issues.py --help`.
+
+## Авторизация токеном
+
+При заданном `GITHUB_TOKEN` скрипт обращается к GitHub REST API средствами стандартной библиотеки Python.
+
+Создать fine-grained personal access token можно в **Settings -> Developer Settings -> Personal Access tokens -> Fine-grained tokens**. Выберите владельца репозитория и выберите, на какие репозитории будет распространяться доступ токена (рекомедуется выпускать по одному токену на репозиторий с ограниченными правами)[Документация GitHub](https://docs.github.com/en/rest/issues/issues#create-an-issue).
+
+Если токен уже задан в окружении, запустите обычную команду с `--apply`. Чтобы ввести токен для одного запуска, запустите следующий скрипт и вставьте токен (токен будет скрыт при вводе).
+
+```bash
+(
+  printf 'Токен GitHub: '
+  IFS= read -rs GITHUB_TOKEN || exit 1
+  printf '\n'
+  [ -n "$GITHUB_TOKEN" ] || exit 1
+  GITHUB_TOKEN="$GITHUB_TOKEN" python3 create_issues.py --apply
+)
+```
 
 ## Повторный запуск
 
